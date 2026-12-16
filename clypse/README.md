@@ -119,7 +119,7 @@ Seed fictional demonstration reviews for the existing movie catalog from `backen
 npm run seed:reviews
 ```
 
-This creates reserved `.invalid` demo accounts and inserts varied, title/genre-specific reviews without changing existing users or reviews. It is safe to rerun; seeded reviews are labelled as samples in the movie detail page. Each movie receives a stable selection of 0–12 reviews.
+This creates reserved `.invalid` demo accounts and inserts varied, title/genre-specific reviews without changing existing users or reviews. It is safe to rerun; the movie detail page identifies demonstration content, and seeded review dates are refreshed within each movie's release-to-current-date range. Each movie receives a stable selection of 0–12 reviews.
 
 ### 3.5 Configure environment variables
 

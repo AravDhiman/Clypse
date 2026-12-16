@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { reviewsApi } from '../services/api.js';
+import { formatReviewDate } from '../utils/formatReviewDate.js';
 import { EMPTY_REVIEW } from '../utils/reviewForm.js';
 import ReviewForm from './forms/ReviewForm.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
@@ -137,9 +138,6 @@ export default function MovieReviews({ movieId, onSummaryChange }) {
           </p>
         </div>
       </div>
-      <p className="reviews__demo-notice" role="note">
-        Some reviews are fictional sample content for demonstration and are labelled.
-      </p>
 
       {error && reviews.length > 0 && (
         <ErrorMessage message={error.message} onRetry={() => setAttempt((current) => current + 1)} />
@@ -209,11 +207,8 @@ export default function MovieReviews({ movieId, onSummaryChange }) {
                     </span>
                     <span className="review-card__author-details">
                       <strong>{review.author}</strong>
-                      {Boolean(Number(review.is_demo)) && (
-                        <span className="review-card__sample">Sample review</span>
-                      )}
                       <span className="review-card__date">
-                        {new Date(review.updated_at || review.created_at).toLocaleDateString()}
+                        {formatReviewDate(review.updated_at || review.created_at)}
                       </span>
                     </span>
                   </div>

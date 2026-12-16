@@ -58,7 +58,7 @@ describe('MovieReviews CRUD workflow', () => {
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
   });
 
-  test('labels seeded reviews and displays their five-star rating and avatar placeholder', async () => {
+  test('keeps seeded reviewer details and ratings without a sample badge', async () => {
     useAuth.mockReturnValue({ isAuthenticated: false, user: null });
     reviewsApi.list.mockResolvedValue({
       reviews: [
@@ -78,10 +78,13 @@ describe('MovieReviews CRUD workflow', () => {
 
     renderReviews();
 
-    expect(await screen.findByText('Sample review')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(/fictional sample content/i);
+    expect(await screen.findByText('Mira Frame')).toBeInTheDocument();
+    expect(screen.queryByText('Sample review')).not.toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(/fictional demonstration content/i)).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: '4 out of 5 stars' })).toBeInTheDocument();
     expect(screen.getByText('MF')).toBeInTheDocument();
+    expect(screen.getByText('Mar 4, 2026')).toBeInTheDocument();
     expect(screen.getByText(/4 reviews · Average rating 7.5\/10/i)).toBeInTheDocument();
   });
 
@@ -124,7 +127,8 @@ describe('MovieReviews CRUD workflow', () => {
     expect(screen.getByText('Review is required.')).toBeInTheDocument();
     expect(reviewsApi.create).not.toHaveBeenCalled();
 
-    await user.selectOptions(screen.getByLabelText('Your rating (1–10)'), '8');
+    await user.click(screen.getByLabelText('Your rating (1–10)'));
+    await user.click(screen.getByRole('option', { name: '8 / 10' }));
     await user.type(screen.getByLabelText('Your review'), 'Crisp cinematography and tight storytelling.');
     await user.click(screen.getByRole('button', { name: 'Publish review' }));
 

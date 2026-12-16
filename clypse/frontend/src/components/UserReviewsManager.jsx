@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
 import { reviewsApi } from '../services/api.js';
+import { formatReviewDate } from '../utils/formatReviewDate.js';
 import ReviewForm from './forms/ReviewForm.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
 import ErrorMessage from './ErrorMessage.jsx';
@@ -226,7 +227,7 @@ export default function UserReviewsManager({
                             <p className="review-card__body">{review.body}</p>
                             <div className="review-card__footer">
                               <span className="review-card__updated">
-                                Updated {new Date(review.updated_at || review.created_at).toLocaleDateString()}
+                                Updated {formatReviewDate(review.updated_at || review.created_at)}
                               </span>
                               <div className="review-card__actions">
                                 <button

@@ -12,6 +12,7 @@ import { useFetch } from '../hooks/useFetch.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
 import { moviesApi } from '../services/api.js';
+import { getBackdropUrl } from '../utils/backdropUrl.js';
 
 export default function MovieDetails() {
   const { id } = useParams();
@@ -98,7 +99,7 @@ export default function MovieDetails() {
     <div className="page page--details">
       <div className="details-hero">
         <div className="details-hero__backdrop">
-          <img src={movie.backdrop_url} alt="" aria-hidden="true" />
+          <img src={getBackdropUrl(movie.backdrop_url)} alt="" aria-hidden="true" />
           <div className="details-hero__scrim" />
         </div>
 
@@ -113,7 +114,10 @@ export default function MovieDetails() {
           <img className="details-hero__poster" src={movie.poster_url} alt={`${movie.title} poster`} />
 
           <div className="details-hero__info">
-            <h1>{movie.title}</h1>
+            <h1 className="details-hero__title hero__title-context">
+              <span className="hero__title-backdrop" aria-hidden="true">{movie.title}</span>
+              <span className="hero__title-text">{movie.title}</span>
+            </h1>
             <div className="details-hero__facts">
               <span className="hero__rating">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>

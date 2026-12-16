@@ -1,10 +1,9 @@
 import { useId } from 'react';
 import { useForm } from '../../hooks/useForm.js';
 import { validateReview } from '../../utils/reviewForm.js';
+import RatingSelect from './RatingSelect.jsx';
 import TextField from './TextField.jsx';
 import FormError from './FormError.jsx';
-
-const RATING_OPTIONS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 /**
  * Shared controlled review composer used on MovieDetails and Account review management.
@@ -17,26 +16,29 @@ export default function ReviewForm({ initialValues, submitLabel, onSubmit, onCan
     onSubmit
   });
   const ratingProps = form.getFieldProps('rating');
+  const labelId = `${selectId}-label`;
+
+  const handleRatingChange = (value) => {
+    ratingProps.onChange({ target: { name: ratingProps.name, value } });
+  };
+  const handleRatingBlur = () => {
+    ratingProps.onBlur({ target: { name: ratingProps.name } });
+  };
 
   return (
     <form className="review-form" onSubmit={form.handleSubmit} noValidate>
       <FormError message={form.submitError} />
 
       <div className={`field ${ratingProps.error ? 'field--error' : ''}`}>
-        <label className="field__label" htmlFor={selectId}>Your rating (1–10)</label>
-        <select
+        <label className="field__label" id={labelId} htmlFor={selectId}>Your rating (1–10)</label>
+        <RatingSelect
           id={selectId}
-          className="select review-form__select"
-          aria-invalid={ratingProps.error ? 'true' : 'false'}
-          {...ratingProps}
-        >
-          <option value="">Select a rating…</option>
-          {RATING_OPTIONS.map((score) => (
-            <option key={score} value={score}>
-              {score} / 10
-            </option>
-          ))}
-        </select>
+          labelId={labelId}
+          value={ratingProps.value}
+          invalid={Boolean(ratingProps.error)}
+          onChange={handleRatingChange}
+          onBlur={handleRatingBlur}
+        />
         {ratingProps.error && (
           <p className="field__error" role="alert">{ratingProps.error}</p>
         )}
