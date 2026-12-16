@@ -665,6 +665,17 @@ p { margin: 0; }
   animation: toast-in 0.2s ease;
   cursor: pointer;
 }
+.toast--with-icon { display: inline-flex; align-items: center; gap: 8px; }
+.toast__icon {
+  width: 15px; height: 15px; flex: 0 0 auto;
+  color: var(--accent);
+}
+.toast__icon--favorite-added { animation: favorite-toast-pop 0.35s ease-out both; }
+@keyframes favorite-toast-pop {
+  0% { transform: scale(0.9); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ============================================================

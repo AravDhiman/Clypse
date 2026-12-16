@@ -99,7 +99,8 @@ describe('UserReviewsManager', () => {
     renderManager();
 
     await user.click(await screen.findByRole('button', { name: 'Edit review' }));
-    await user.selectOptions(screen.getByLabelText('Your rating (1–10)'), '10');
+    await user.click(screen.getByLabelText('Your rating (1–10)'));
+    await user.click(screen.getByRole('option', { name: '10 / 10' }));
     const textarea = screen.getByLabelText('Your review');
     await user.clear(textarea);
     await user.type(textarea, 'Even better on a second watch in IMAX.');

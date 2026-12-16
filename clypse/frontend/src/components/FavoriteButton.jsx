@@ -23,7 +23,11 @@ export default function FavoriteButton({ movie, size = 'md', className = '' }) {
 
     try {
       const nowFavorite = await toggleFavorite(movie);
-      showToast(nowFavorite ? 'Added to Favorites ❤️' : 'Removed from Favorites');
+      showToast(
+        nowFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+        'default',
+        nowFavorite ? 'favorite-added' : 'favorite-removed'
+      );
     } catch (err) {
       showToast(err.message || 'Something went wrong');
     }
