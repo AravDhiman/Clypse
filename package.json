@@ -1,0 +1,9 @@
+{
+  "name": "clypse-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix clypse run dev",
+    "build": "npm --prefix clypse run build",
+    "test": "npm --prefix clypse run test"
+  }
+}
