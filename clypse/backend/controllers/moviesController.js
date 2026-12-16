@@ -8,11 +8,32 @@ const SORT_COLUMNS = {
   title: 'title'
 };
 
+// GET /api/movies/random
+const getRandomMovie = asyncHandler(async (req, res) => {
+  const excludeId = Number(req.query.excludeId);
+  const canExclude = Number.isSafeInteger(excludeId) && excludeId > 0;
+  const [rows] = await pool.query(
+    canExclude
+      ? 'SELECT * FROM movies WHERE id != ? ORDER BY RAND() LIMIT 1'
+      : 'SELECT * FROM movies ORDER BY RAND() LIMIT 1',
+    canExclude ? [excludeId] : []
+  );
+  let movieRows = rows;
+  if (!movieRows.length) {
+    [movieRows] = await pool.query('SELECT * FROM movies ORDER BY RAND() LIMIT 1');
+  }
+  if (!movieRows.length) throw new ApiError(404, 'No movies are available.');
+
+  res.json({ success: true, movie: movieRows[0] });
+});
+
 // GET /api/movies
-// Supports: genre, sort, order, page, limit, trending, featured
+// Supports: q, genre, sort, order, page, limit, trending, featured
 const getAllMovies = asyncHandler(async (req, res) => {
   const {
+    q = '',
     genre,
+    genres,
     sort = 'popularity',
     order = 'desc',
     page = 1,
@@ -24,9 +45,26 @@ const getAllMovies = asyncHandler(async (req, res) => {
   const where = [];
   const params = [];
 
-  if (genre) {
-    where.push('genre LIKE ?');
-    params.push(`%${genre}%`);
+  const searchQuery = typeof q === 'string' ? q.trim() : '';
+  if (searchQuery) {
+    const pattern = `%${searchQuery}%`;
+    where.push('(title LIKE ? OR description LIKE ? OR director LIKE ? OR `cast` LIKE ?)');
+    params.push(pattern, pattern, pattern, pattern);
+  }
+  const selectedGenres = [
+    ...(Array.isArray(genre) ? genre : [genre]),
+    ...(Array.isArray(genres) ? genres : [genres])
+  ]
+    .filter((value) => typeof value === 'string')
+    .flatMap((value) => value.split(','))
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const uniqueGenres = [...new Set(selectedGenres)];
+  if (uniqueGenres.length > 0) {
+    where.push(`(${uniqueGenres
+      .map(() => "CONCAT(',', REPLACE(genre, ', ', ','), ',') LIKE ?")
+      .join(' OR ')})`);
+    params.push(...uniqueGenres.map((value) => `%,${value},%`));
   }
   if (trending === '1' || trending === 'true') {
     where.push('is_trending = 1');
@@ -44,7 +82,7 @@ const getAllMovies = asyncHandler(async (req, res) => {
   const offset = (safePage - 1) * safeLimit;
 
   const [rows] = await pool.query(
-    `SELECT * FROM movies ${whereClause} ORDER BY ${sortColumn} ${sortOrder} LIMIT ? OFFSET ?`,
+    `SELECT * FROM movies ${whereClause} ORDER BY ${sortColumn} ${sortOrder}, id ASC LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
 
@@ -147,4 +185,11 @@ const getMovieById = asyncHandler(async (req, res) => {
   res.json({ success: true, movie, related });
 });
 
-module.exports = { getAllMovies, searchMovies, getByGenre, getGenres, getMovieById };
+module.exports = {
+  getRandomMovie,
+  getAllMovies,
+  searchMovies,
+  getByGenre,
+  getGenres,
+  getMovieById
+};

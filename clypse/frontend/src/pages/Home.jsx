@@ -7,21 +7,33 @@ import { useFetch } from '../hooks/useFetch.js';
 import { moviesApi } from '../services/api.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
+const LAST_FEATURED_MOVIE_KEY = 'clypse_last_featured_movie_id';
+
+function fetchHomeData(signal) {
+  const previousId = sessionStorage.getItem(LAST_FEATURED_MOVIE_KEY);
+  const featuredRequest = moviesApi
+    .getRandom(previousId ? { excludeId: previousId } : {}, { signal })
+    .then((response) => {
+      if (response.movie?.id) {
+        sessionStorage.setItem(LAST_FEATURED_MOVIE_KEY, String(response.movie.id));
+      }
+      return response;
+    });
+
+  return Promise.all([
+    featuredRequest,
+    moviesApi.getAll({ sort: 'popularity', limit: 12 }, { signal }),
+    moviesApi.getAll({ trending: 1, limit: 12 }, { signal }),
+    moviesApi.getAll({ sort: 'rating', limit: 12 }, { signal }),
+    moviesApi.getAll({ sort: 'newest', limit: 12 }, { signal })
+  ]);
+}
+
 export default function Home() {
   usePageTitle();
-  const { data, loading, error, refetch } = useFetch(
-    () =>
-      Promise.all([
-        moviesApi.getAll({ featured: 1, limit: 5 }),
-        moviesApi.getAll({ sort: 'popularity', limit: 12 }),
-        moviesApi.getAll({ trending: 1, limit: 12 }),
-        moviesApi.getAll({ sort: 'rating', limit: 12 }),
-        moviesApi.getAll({ sort: 'newest', limit: 12 })
-      ]),
-    []
-  );
+  const { data, loading, error, refetch } = useFetch(fetchHomeData, []);
 
-  const featured = data?.[0]?.movies?.[0];
+  const featured = data?.[0]?.movie;
   const popular = data?.[1]?.movies;
   const trending = data?.[2]?.movies;
   const recommended = useMemo(() => {

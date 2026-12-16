@@ -73,11 +73,12 @@ const listReviews = asyncHandler(async (req, res) => {
   );
 
   const [rows] = await pool.query(
-    `SELECT r.id, r.user_id, r.rating, r.body, r.created_at, r.updated_at, u.name AS author
+    `SELECT r.id, r.user_id, r.rating, r.body, r.created_at, r.updated_at, u.name AS author,
+            (u.email LIKE 'clypse-demo-reviewer-%@example.invalid') AS is_demo
      FROM reviews r
      JOIN users u ON u.id = r.user_id
      WHERE r.movie_id = ?
-     ORDER BY r.created_at DESC
+     ORDER BY r.created_at DESC, r.id DESC
      LIMIT ? OFFSET ?`,
     [movieId, limit, offset]
   );
@@ -99,7 +100,7 @@ const listReviews = asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
-    reviews: rows,
+    reviews: rows.map((row) => ({ ...row, is_demo: Boolean(Number(row.is_demo)) })),
     mine,
     summary: { count: total, average },
     pagination: {

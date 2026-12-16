@@ -6,20 +6,27 @@ export default function SearchBar({
   initialValue = '',
   onSearch,
   autoFocus = false,
+  ariaLabel = 'Search movies',
   placeholder = 'Search movies, directors, genres…',
   debounceMs = 0
 }) {
   const [value, setValue] = useState(initialValue);
   const navigate = useNavigate();
   const onSearchRef = useRef(onSearch);
+  const skipNextDebouncedSearchRef = useRef(true);
   onSearchRef.current = onSearch;
   const debouncedValue = useDebouncedValue(value, debounceMs);
 
   useEffect(() => {
     setValue(initialValue);
+    skipNextDebouncedSearchRef.current = true;
   }, [initialValue]);
 
   useEffect(() => {
+    if (skipNextDebouncedSearchRef.current) {
+      skipNextDebouncedSearchRef.current = false;
+      return;
+    }
     if (!debounceMs || !onSearchRef.current) return;
     const trimmed = debouncedValue.trim();
     if (trimmed !== String(initialValue || '').trim()) {
@@ -55,7 +62,7 @@ export default function SearchBar({
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        aria-label="Search movies"
+        aria-label={ariaLabel}
       />
       {value && (
         <button type="button" className="search-bar__clear" onClick={clear} aria-label="Clear search">

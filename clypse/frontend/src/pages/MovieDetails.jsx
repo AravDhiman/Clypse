@@ -4,7 +4,7 @@ import FavoriteButton from '../components/FavoriteButton.jsx';
 import WatchlistButton from '../components/WatchlistButton.jsx';
 import MovieCarousel from '../components/MovieCarousel.jsx';
 import MovieReviews from '../components/MovieReviews.jsx';
-import MovieInsights from '../components/MovieInsights.jsx';
+import StreamScout from '../components/StreamScout.jsx';
 import Tabs from '../components/Tabs.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -74,9 +74,9 @@ export default function MovieDetails() {
         content: <MovieReviews movieId={id} onSummaryChange={handleSummaryChange} />
       },
       {
-        id: 'insights',
-        label: 'External Insights',
-        content: <MovieInsights movieId={id} />
+        id: 'stream-scout',
+        label: 'StreamScout',
+        content: <StreamScout movieId={movie.id} />
       }
     ];
   }, [movie, id, reviewCount, handleSummaryChange]);

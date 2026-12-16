@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed": "node database/runSeed.js"
+    "seed": "node database/runSeed.js",
+    "seed:additional": "node database/seedAdditionalMovies.js",
+    "seed:reviews": "node database/seedDemoReviews.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

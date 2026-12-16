@@ -59,8 +59,11 @@ export const moviesApi = {
     const qs = new URLSearchParams(params).toString();
     return request(`/movies${qs ? `?${qs}` : ''}`, options);
   },
+  getRandom: (params = {}, options = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request(`/movies/random${qs ? `?${qs}` : ''}`, options);
+  },
   getById: (id, options = {}) => request(`/movies/${id}`, options),
-  getInsights: (id, options = {}) => request(`/movies/${id}/insights`, options),
   search: (q, params = {}, options = {}) => {
     const qs = new URLSearchParams({ q, ...params }).toString();
     return request(`/movies/search?${qs}`, options);

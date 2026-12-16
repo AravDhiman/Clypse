@@ -58,6 +58,33 @@ describe('MovieReviews CRUD workflow', () => {
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
   });
 
+  test('labels seeded reviews and displays their five-star rating and avatar placeholder', async () => {
+    useAuth.mockReturnValue({ isAuthenticated: false, user: null });
+    reviewsApi.list.mockResolvedValue({
+      reviews: [
+        {
+          id: 12,
+          author: 'Mira Frame',
+          rating: 8,
+          body: 'The premise pays off, and the final act stayed with me.',
+          is_demo: 1,
+          created_at: '2026-03-04T00:00:00Z'
+        }
+      ],
+      mine: null,
+      summary: { count: 4, average: 7.5 },
+      pagination: { page: 1, totalPages: 1 }
+    });
+
+    renderReviews();
+
+    expect(await screen.findByText('Sample review')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/fictional sample content/i);
+    expect(screen.getByRole('img', { name: '4 out of 5 stars' })).toBeInTheDocument();
+    expect(screen.getByText('MF')).toBeInTheDocument();
+    expect(screen.getByText(/4 reviews · Average rating 7.5\/10/i)).toBeInTheDocument();
+  });
+
   test('validates and submits a new review when authenticated', async () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue({ isAuthenticated: true, user: { id: 3, name: 'Kabir' } });

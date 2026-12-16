@@ -10,6 +10,26 @@ import ErrorMessage from './ErrorMessage.jsx';
 import EmptyState from './EmptyState.jsx';
 import Modal from './Modal.jsx';
 
+function reviewerInitials(author) {
+  return String(author || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('') || '?';
+}
+
+function ReviewStars({ rating }) {
+  const stars = Math.max(1, Math.min(5, Math.round(Number(rating) / 2)));
+  return (
+    <span className="review-card__stars" role="img" aria-label={`${stars} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <span key={index} aria-hidden="true">{index < stars ? '★' : '☆'}</span>
+      ))}
+    </span>
+  );
+}
+
 export default function MovieReviews({ movieId, onSummaryChange }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
@@ -117,6 +137,9 @@ export default function MovieReviews({ movieId, onSummaryChange }) {
           </p>
         </div>
       </div>
+      <p className="reviews__demo-notice" role="note">
+        Some reviews are fictional sample content for demonstration and are labelled.
+      </p>
 
       {error && reviews.length > 0 && (
         <ErrorMessage message={error.message} onRetry={() => setAttempt((current) => current + 1)} />
@@ -180,13 +203,24 @@ export default function MovieReviews({ movieId, onSummaryChange }) {
             {reviews.map((review) => (
               <li key={review.id} className="review-card">
                 <div className="review-card__top">
-                  <div>
-                    <strong>{review.author}</strong>
-                    <span className="review-card__date">
-                      {new Date(review.updated_at || review.created_at).toLocaleDateString()}
+                  <div className="review-card__author">
+                    <span className="review-card__avatar" aria-hidden="true">
+                      {reviewerInitials(review.author)}
+                    </span>
+                    <span className="review-card__author-details">
+                      <strong>{review.author}</strong>
+                      {Boolean(Number(review.is_demo)) && (
+                        <span className="review-card__sample">Sample review</span>
+                      )}
+                      <span className="review-card__date">
+                        {new Date(review.updated_at || review.created_at).toLocaleDateString()}
+                      </span>
                     </span>
                   </div>
-                  <span className="review-card__rating">{review.rating} / 10</span>
+                  <div className="review-card__rating-group">
+                    <ReviewStars rating={review.rating} />
+                    <span className="review-card__rating">{review.rating} / 10</span>
+                  </div>
                 </div>
                 <p className="review-card__body">{review.body}</p>
               </li>

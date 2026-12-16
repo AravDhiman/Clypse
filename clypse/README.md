@@ -12,7 +12,7 @@ A cinematic movie discovery platform. Browse, search, and track films with a dar
 clypse/
 ├── backend/
 │   ├── config/db.js               # MySQL connection pool
-│   ├── controllers/               # auth, movies, favorites, watchlist
+│   ├── controllers/               # auth, movies, reviews, favorites, watchlist
 │   ├── middleware/                # JWT auth guard, central error handler
 │   ├── routes/                    # REST route definitions
 │   ├── database/runSeed.js        # optional: apply schema+seed via Node
@@ -105,6 +105,22 @@ npm run seed
 
 This loads 40 movies spanning Action, Adventure, Animation, Comedy, Crime, Drama, Fantasy, Horror, Mystery, Romance, Sci-Fi, Sports, Superhero, Thriller, and Western. The seed command is safe to rerun: it skips an existing full-text index and leaves movie data untouched when the movies table already contains records.
 
+To add the separate catalog expansion of 120 original demonstration movies to an existing database, run this from `backend/`:
+
+```bash
+npm run seed:additional
+```
+
+This insert-only seed assigns new auto-increment IDs, uses the existing poster placeholder format, and skips titles already present. It is safe to rerun and does not update or delete existing movie rows. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` in `backend/.env` first.
+
+Seed fictional demonstration reviews for the existing movie catalog from `backend/`:
+
+```bash
+npm run seed:reviews
+```
+
+This creates reserved `.invalid` demo accounts and inserts varied, title/genre-specific reviews without changing existing users or reviews. It is safe to rerun; seeded reviews are labelled as samples in the movie detail page. Each movie receives a stable selection of 0–12 reviews.
+
 ### 3.5 Configure environment variables
 
 ```bash
@@ -123,11 +139,15 @@ DB_NAME=clypse
 JWT_SECRET=replace_this_with_a_long_random_secret
 ```
 
-`frontend/.env` just needs to point at the API (the default already matches the backend's default port):
+Set the frontend API URL (the default already matches the backend's default port):
 
 ```
 VITE_API_URL=http://localhost:5000/api
 ```
+
+StreamScout presents clearly labelled shortcuts to popular streaming services.
+These open the providers' official homepages in a new tab; Clypse does not
+verify that a particular movie is available on any provider.
 
 ### 3.6 Start the backend
 
@@ -168,12 +188,12 @@ Visit **http://localhost:5173**.
 | GET | `/api/auth/me` | ✅ | Current user profile |
 | PUT | `/api/auth/profile` | ✅ | Update display name |
 | PUT | `/api/auth/password` | ✅ | Change password (verifies current one) |
-| GET | `/api/movies` | — | List movies (`genre`, `sort`, `order`, `page`, `limit`, `trending`, `featured`) |
+| GET | `/api/movies` | — | List movies (`q`, `genre`, `sort`, `order`, `page`, `limit`, `trending`, `featured`) |
+| GET | `/api/movies/random` | — | Get one random movie (`excludeId` optionally avoids the prior homepage feature) |
 | GET | `/api/movies/search?q=` | — | Full-text search |
 | GET | `/api/movies/genres` | — | Distinct genre list |
 | GET | `/api/movies/genre/:genre` | — | Movies in a genre |
 | GET | `/api/movies/:id` | — | Movie details + related titles |
-| GET | `/api/movies/:id/insights` | — | Third-party metadata (TMDB if `TMDB_API_KEY` set, else Wikipedia REST API) |
 | GET | `/api/reviews/mine` | ✅ | Current user's posted reviews across all films |
 | GET | `/api/reviews/movie/:movieId` | optional | Paginated movie reviews, summary stats, and caller's own review |
 | POST | `/api/reviews/movie/:movieId` | ✅ | Publish a review (rating 1–10 + body) |
@@ -203,11 +223,12 @@ Authenticated routes expect `Authorization: Bearer <token>`.
 | **Global vs local state** | whole app | Global: auth, lists. Local (`useState`): password show/hide, mobile menu, "clear all" modal, carousel scroll. |
 | **Zustand** | `store/useListsStore.js` | High-frequency global state (favorites/watchlist). Selectors let each heart button subscribe to a single boolean. |
 | **Async state & loading/error handling** | store `status`/`error`, `useFetch`, `MovieListPage` | `idle → loading → succeeded/failed` drives spinner, error + retry, and empty states. Toggles are optimistic with rollback on failure. |
+| **Browse filters & sorting** | `pages/Browse.jsx`, `components/GenreFilter.jsx`, `components/SortSelect.jsx` | Genre chips support OR-based multi-select and Clear all; the total comes from the full filtered result set, and the keyboard-accessible sort menu preserves active filters. |
 | **Mini project: dashboard** | `pages/account/Dashboard.jsx` | Stat cards, genre bar chart and carousels, all derived from the store with `useMemo`. |
 | **Form validation** | `utils/validators.js`, `utils/reviewForm.js`, `hooks/useForm.js` | Rules compose into a schema (`required`, `minLength`, `inRange`, `matches`, `differsFrom`). Errors derive from current values and appear on blur/submit. |
-| **Reusable inputs & tabs** | `components/forms/TextField.jsx`, `components/Tabs.jsx` | Accessible `input`/`textarea` wrapper and keyboard-navigable `Tabs` (`Overview`, `Reviews`, `External Insights`) on MovieDetails. |
+| **Reusable inputs & tabs** | `components/forms/TextField.jsx`, `components/Tabs.jsx` | Accessible `input`/`textarea` wrapper and keyboard-navigable `Tabs` (`Cast & Details`, `Reviews`, `StreamScout`) on MovieDetails. |
 | **Debounced search & infinite scroll** | `hooks/useDebouncedValue.js`, `pages/Search.jsx`, `pages/Browse.jsx` | Debounced live search with stale-request cancellation + retry; `IntersectionObserver` infinite scroll alongside a "Load more" fallback. |
-| **CRUD workflow & 3rd-party API** | `components/MovieReviews.jsx`, `components/MovieInsights.jsx` | Full Create/Read/Update/Delete movie reviews (with delete confirmation modal), paginated review loading with cancellation and retry, and external film insights via TMDB / Wikipedia REST API. |
+| **CRUD workflow & streaming shortcuts** | `components/MovieReviews.jsx`, `components/StreamScout.jsx` | Full Create/Read/Update/Delete movie reviews (with delete confirmation modal), paginated review loading with cancellation and retry, and labeled shortcuts to official streaming-platform homepages. |
 | **Performance** | `App.jsx`, `MovieCard.jsx`, `vite.config.js` | Route-level `React.lazy` + `Suspense`, `React.memo` on `MovieCard`, `AbortController` cleanup, and Vite vendor chunk splitting. |
 | **Automated testing** | `frontend/src/__tests__/` | Jest + React Testing Library unit, UI, and integration tests covering validators, hooks, Zustand store, Dashboard, Reviews CRUD, Search/Browse, and Auth forms. |
 
@@ -224,7 +245,7 @@ npm test
 
 Tests cover:
 - **Unit tests**: `validators.test.js`, `useDebouncedValue.test.js`, `useListsStore.test.js` (optimistic updates + rollback).
-- **UI component tests**: `Tabs.test.jsx`, `TextField.test.jsx`, `LoginAndNavbar.test.jsx`.
+- **UI component tests**: `Tabs.test.jsx`, `TextField.test.jsx`, `LoginAndNavbar.test.jsx`, `StreamScout.test.jsx`.
 - **Integration tests**: `Dashboard.test.jsx`, `MovieReviews.test.jsx` (CRUD, modal, and paginated-load retry), `SearchAndBrowse.test.jsx`.
 
 ---
@@ -255,7 +276,7 @@ npm run preview    # locally preview the production build
 ### Deploy Backend (Render / Railway / Fly.io + Managed MySQL)
 
 1. Point the service at `clypse/backend` (`npm start`).
-2. Set `PORT`, `CLIENT_URL` (your deployed Vercel/Netlify URL), `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, and optionally `TMDB_API_KEY`.
+2. Set `PORT`, `CLIENT_URL` (your deployed Vercel/Netlify URL), `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `JWT_SECRET`.
 3. Import `database/schema.sql` and `database/seed.sql` (or run `npm run seed`) against your hosted MySQL database.
 
 ---
@@ -267,7 +288,7 @@ npm run preview    # locally preview the production build
 - [ ] Home page loads a featured hero movie plus four carousels (Popular, Trending, Recommended, Recently added)
 - [ ] Register a new account → redirected in, name appears in the navbar
 - [ ] Log out, then log back in with the same credentials
-- [ ] Browse page: genre chips filter results, sort dropdown changes order, "Load more" paginates
+- [ ] Browse page: genre and search filters update the all-results count, sort dropdown changes order, and "Load more" paginates
 - [ ] Search page: typing a title/director/actor returns matching results; a nonsense query shows the empty state
 - [ ] Click a movie card → details page shows backdrop, poster, genres, runtime, director, cast, and related titles
 - [ ] Click the heart icon on a card or details page → toast confirms, and it appears on `/favorites`
