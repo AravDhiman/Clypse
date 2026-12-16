@@ -641,6 +641,7 @@ p { margin: 0; }
 .state-panel__icon {
   font-size: 2rem; color: var(--accent); margin-bottom: 12px; font-family: var(--font-display);
 }
+.state-panel__heart { display: block; width: 32px; height: 32px; margin: 0 auto; }
 .state-panel h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .state-panel p { color: var(--text-muted); margin-bottom: 18px; }
 .state-panel--error h3 { color: var(--danger); }
@@ -671,10 +672,11 @@ p { margin: 0; }
   color: var(--accent);
 }
 .toast__icon--favorite-added { animation: favorite-toast-pop 0.35s ease-out both; }
+.toast__icon--favorite-removed { color: var(--text-muted); }
 @keyframes favorite-toast-pop {
-  0% { transform: scale(0.9); }
-  65% { transform: scale(1.12); }
-  100% { transform: scale(1); }
+  0% { transform: scale(0.9); fill: transparent; }
+  65% { transform: scale(1.12); fill: var(--accent); }
+  100% { transform: scale(1); fill: currentColor; }
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 

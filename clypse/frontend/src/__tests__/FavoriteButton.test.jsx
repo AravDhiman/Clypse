@@ -42,7 +42,11 @@ describe('FavoriteButton notification icon', () => {
     await user.click(screen.getByRole('button', { name: 'Add to favorites' }));
 
     expect(screen.getByText('Added to Favorites')).toBeInTheDocument();
-    expect(document.querySelector('.toast__icon--favorite-added')).toHaveAttribute('fill', 'currentColor');
+    const buttonPath = screen.getByRole('button', { name: 'Add to favorites' }).querySelector('path');
+    const toastHeart = document.querySelector('.toast__icon--favorite-added');
+    expect(toastHeart).toHaveAttribute('fill', 'currentColor');
+    expect(toastHeart.querySelector('path')).toHaveAttribute('d', buttonPath.getAttribute('d'));
+    expect(toastHeart).toHaveAttribute('viewBox', '0 0 24 24');
     expect(screen.queryByText(/❤️/)).not.toBeInTheDocument();
   });
 

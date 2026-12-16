@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import MovieListPage from '../components/MovieListPage.jsx';
 import { useListsStore } from '../store/useListsStore.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import HeartIcon from '../components/HeartIcon.jsx';
 
 export default function Favorites() {
   usePageTitle('Favorites');
@@ -22,7 +23,7 @@ export default function Favorites() {
       onClear={clearFavorites}
       clearedMessage="Favorites cleared"
       emptyState={{
-        icon: '♡',
+        icon: <HeartIcon className="state-panel__heart" />,
         title: 'No favorites yet',
         message: 'Tap the heart on any movie to add it here.',
         action: <Link to="/browse" className="btn btn--primary">Browse movies</Link>
