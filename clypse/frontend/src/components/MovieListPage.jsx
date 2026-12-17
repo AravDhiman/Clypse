@@ -5,6 +5,7 @@ import ErrorMessage from './ErrorMessage.jsx';
 import EmptyState from './EmptyState.jsx';
 import Modal from './Modal.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import SortSelect from './SortSelect.jsx';
 
 const LIST_SORT_OPTIONS = [
   { value: 'recent', label: 'Recently added' },
@@ -93,16 +94,12 @@ export default function MovieListPage({
             placeholder="Filter saved films by title, genre, or director…"
             aria-label="Filter saved films"
           />
-          <select
-            className="select"
+          <SortSelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort saved films"
-          >
-            {LIST_SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
+            onChange={setSortBy}
+            options={LIST_SORT_OPTIONS}
+            label="Sort saved films"
+          />
         </div>
       )}
 

@@ -88,6 +88,25 @@ describe('UserReviewsManager', () => {
     expect(screen.getByRole('link', { name: 'Arrival' })).toBeInTheDocument();
   });
 
+  test('uses the custom dropdown to sort posted reviews by movie title', async () => {
+    const user = userEvent.setup();
+    reviewsApi.listMine.mockResolvedValue({
+      reviews: sampleReviews,
+      summary: { count: 2, average: 9.5 }
+    });
+
+    const { container } = renderManager();
+    await screen.findByRole('link', { name: 'Dune' });
+    expect(container.querySelector('select')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Sort your posted reviews: Recently updated' }));
+    await user.click(screen.getByRole('option', { name: 'Movie A–Z' }));
+
+    const titles = Array.from(container.querySelectorAll('.review-card__movie-title'))
+      .map((link) => link.textContent);
+    expect(titles).toEqual(['Arrival', 'Dune']);
+  });
+
   test('edits any posted review inline without leaving the page', async () => {
     const user = userEvent.setup();
     reviewsApi.listMine.mockResolvedValue({

@@ -7,6 +7,7 @@ import ReviewForm from './forms/ReviewForm.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
 import ErrorMessage from './ErrorMessage.jsx';
 import Modal from './Modal.jsx';
+import SortSelect from './SortSelect.jsx';
 
 const REVIEW_SORT_OPTIONS = [
   { value: 'recent', label: 'Recently updated' },
@@ -163,16 +164,12 @@ export default function UserReviewsManager({
               placeholder="Filter your reviews by movie title or text…"
               aria-label="Filter your posted reviews"
             />
-            <select
-              className="select"
+            <SortSelect
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort your posted reviews"
-            >
-              {REVIEW_SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+              onChange={setSortBy}
+              options={REVIEW_SORT_OPTIONS}
+              label="Sort your posted reviews"
+            />
           </div>
 
           {visibleReviews.length === 0 ? (

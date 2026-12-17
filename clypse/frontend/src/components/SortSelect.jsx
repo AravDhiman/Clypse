@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-export default function SortSelect({ value, options, onChange }) {
+export default function SortSelect({ value, options, onChange, label = 'Sort movies' }) {
   const listboxId = useId();
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
@@ -118,7 +118,7 @@ export default function SortSelect({ value, options, onChange }) {
         ref={triggerRef}
         type="button"
         className="sort-select__trigger"
-        aria-label={`Sort movies: ${selectedOption.label}`}
+        aria-label={`${label}: ${selectedOption.label}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
@@ -139,7 +139,7 @@ export default function SortSelect({ value, options, onChange }) {
           id={listboxId}
           className={`sort-select__menu${menuVisible ? ' sort-select__menu--visible' : ''}`}
           role="listbox"
-          aria-label="Sort movies"
+          aria-label={`${label} options`}
           aria-hidden={!open}
         >
           {options.map((option, index) => (

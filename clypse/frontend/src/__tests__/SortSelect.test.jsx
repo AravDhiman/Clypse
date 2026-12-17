@@ -26,8 +26,8 @@ test('supports arrow, Home/End, Enter, and Escape keyboard navigation', async ()
   expect(trigger).toHaveFocus();
 
   await user.keyboard('{Enter}');
-  expect(screen.getByRole('listbox', { name: 'Sort movies' })).toBeInTheDocument();
+  expect(screen.getByRole('listbox', { name: 'Sort movies options' })).toBeInTheDocument();
   await user.keyboard('{Escape}');
   expect(trigger).toHaveFocus();
-  expect(screen.queryByRole('listbox', { name: 'Sort movies' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('listbox', { name: 'Sort movies options' })).not.toBeInTheDocument();
 });
